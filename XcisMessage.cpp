@@ -63,6 +63,35 @@ void XcisMessage::createStatusPayload(uint8_t command,uint32_t uid, uint8_t devi
     Serial.println("Command not found - sending ZEROs");
   }
 }
+void XcisMessage::createWindSensorPayload(uint8_t command, uint16_t battery, uint16_t windSpeed, uint16_t windCalDirection, uint16_t windCompassDirection)
+{
+  //Serial.print("XcisMessage::createWindSensorPayload");
+  wind_Sensor sensor;
+  if (command == SENSOR_DATA_RESPONSE)
+  {
+    sensor.battery = __builtin_bswap16(battery); // Make sure we use byte order swap for 16 and 32 bit values
+    sensor.windSpeed = __builtin_bswap16(windSpeed);
+    sensor.windCalDirection = __builtin_bswap16(windCalDirection);
+    sensor.windCompassDirection = __builtin_bswap16(windCompassDirection);
+    // now convert to an array
+    this->resetPayload();
+    used = 0;
+    memmove(&payload[used], &sensor.battery, sizeof(sensor.battery));
+    used += sizeof(sensor.battery);
+    memmove(&payload[used], &sensor.windSpeed, sizeof(sensor.windSpeed));
+    used += sizeof(sensor.windSpeed);
+    memmove(&payload[used], &sensor.windCalDirection, sizeof(sensor.windCalDirection));
+    used += sizeof(sensor.windCalDirection);
+    memmove(&payload[used], &sensor.windCompassDirection, sizeof(sensor.windCompassDirection));
+    used += sizeof(sensor.windCompassDirection);
+    //Serial.print("Payload used:");
+    //Serial.println(used);
+  }
+  else
+  {
+    Serial.println("Command not found - sending ZEROs");
+  }
+}
 void XcisMessage::createPulseCounterPayload(uint8_t command,uint16_t battery, uint16_t value, uint32_t accumulatedDataToken )
 {
   //Serial.print("XcisMessage::createPulseCounterPayload");
@@ -164,7 +193,7 @@ void XcisMessage::createVoltagePayload(uint8_t command,uint16_t battery, uint16_
     Serial.println("Command not found - sending ZEROs");
   }
 }
-void XcisMessage::createBorePayload( uint8_t command, uint16_t battery, uint16_t currentValue, uint16_t accumulatedPulses,uint32_t accumulatedDataToken, uint8_t boreState)
+void XcisMessage::createBorePayload( uint8_t command, uint16_t battery, uint16_t currentValue, uint8_t boreState)
 {
   //Serial.print("XcisMessage::createBorePayload");
   boreStatus status;
@@ -172,8 +201,8 @@ void XcisMessage::createBorePayload( uint8_t command, uint16_t battery, uint16_t
   {
     status.battery = __builtin_bswap16(battery); // Make sure we use byte order swap for 16 and 32 bit values
     status.currentValue = __builtin_bswap16(currentValue);
-    status.accumulatedPulses = __builtin_bswap16(accumulatedPulses);
-    status.accumulatedDataToken = __builtin_bswap32(accumulatedDataToken);
+    //status.accumulatedPulses = __builtin_bswap16(accumulatedPulses);
+    //status.accumulatedDataToken = __builtin_bswap32(accumulatedDataToken);
     status.boreState = boreState;
     // now convert to an array
     this->resetPayload();
@@ -182,10 +211,10 @@ void XcisMessage::createBorePayload( uint8_t command, uint16_t battery, uint16_t
     used += sizeof(status.battery);
     memmove(&payload[used], &status.currentValue, sizeof(status.currentValue));
     used += sizeof(status.currentValue);
-    memmove(&payload[used], &status.accumulatedPulses, sizeof(status.accumulatedPulses));
-    used += sizeof(status.accumulatedPulses);
-    memmove(&payload[used], &status.accumulatedDataToken, sizeof(status.accumulatedDataToken));
-    used += sizeof(status.accumulatedDataToken);
+    //memmove(&payload[used], &status.accumulatedPulses, sizeof(status.accumulatedPulses));
+    //used += sizeof(status.accumulatedPulses);
+    //memmove(&payload[used], &status.accumulatedDataToken, sizeof(status.accumulatedDataToken));
+    //used += sizeof(status.accumulatedDataToken);
     memmove(&payload[used], &status.boreState, sizeof(status.boreState));
     used += sizeof(status.boreState);
     //Serial.print("Payload used:");
@@ -196,6 +225,39 @@ void XcisMessage::createBorePayload( uint8_t command, uint16_t battery, uint16_t
     Serial.println("Command not found - sending ZEROs");
   }
 
+}
+void XcisMessage::createWeatherPayload( uint8_t command, uint16_t battery, uint16_t temperature, uint16_t humidity, uint16_t pressure, uint16_t altitude)
+{
+  //Serial.print("XcisMessage::createWeatherPayload");
+  weather_data weather;
+  if (command == SENSOR_DATA_RESPONSE)
+  {
+    weather.battery = __builtin_bswap16(battery); // Make sure we use byte order swap for 16 and 32 bit values
+    weather.temperature = __builtin_bswap16(temperature);
+    weather.humidity = __builtin_bswap16(humidity);
+    weather.pressure = __builtin_bswap16(pressure);
+    weather.altitude = __builtin_bswap16(altitude);
+    // now convert to an array
+    this->resetPayload();
+    used = 0;
+    memmove(&payload[used], &weather.battery, sizeof(weather.battery));
+    used += sizeof(weather.battery);
+    memmove(&payload[used], &weather.temperature, sizeof(weather.temperature));
+    used += sizeof(weather.temperature);
+    memmove(&payload[used], &weather.humidity, sizeof(weather.humidity));
+    used += sizeof(weather.humidity);
+    memmove(&payload[used], &weather.pressure, sizeof(weather.pressure));
+    used += sizeof(weather.pressure);
+    memmove(&payload[used], &weather.altitude, sizeof(weather.altitude));
+    used += sizeof(weather.altitude);
+    
+    //Serial.print("Payload used:");
+    //Serial.println(used);
+  }
+  else
+  {
+    Serial.println("Command not found - sending ZEROs");
+  }
 }
 void XcisMessage::processPulseCounterPayload(pulse_counter &pcm)
  {
@@ -222,8 +284,17 @@ void XcisMessage::processBorePayload(boreStatus &status)
        memmove(&status,this->payload,sizeof(boreStatus));
        status.battery =  __builtin_bswap16(status.battery);
        status.currentValue = __builtin_bswap16(status.currentValue);
-       status.accumulatedPulses = __builtin_bswap16(status.accumulatedPulses);
-       status.accumulatedDataToken = __builtin_bswap32(status.accumulatedDataToken);
+       //status.accumulatedPulses = __builtin_bswap16(status.accumulatedPulses);
+       //status.accumulatedDataToken = __builtin_bswap32(status.accumulatedDataToken);
+ }
+ void XcisMessage::processWeatherPayload(weather_data &weather)
+ {
+       memmove(&weather,this->payload,sizeof(weather_data));
+       weather.battery =  __builtin_bswap16(weather.battery);
+       weather.temperature = __builtin_bswap16(weather.temperature);
+       weather.humidity = __builtin_bswap16(weather.humidity);
+       weather.pressure = __builtin_bswap32(weather.pressure);
+       weather.altitude = __builtin_bswap32(weather.altitude);
  }
  void XcisMessage::processStatusPayload(sensor_status &status)
  {

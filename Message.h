@@ -13,6 +13,15 @@
         uint8_t  deviceType;
     } sensor_status;
 
+    // WindSensor payload
+    typedef struct{
+        uint16_t battery;
+        uint16_t windSpeed; // in 0.1 m/s
+        uint16_t windCalDirection; // in degrees
+        uint16_t windCompassDirection; // A string representation of the direction
+       
+    } wind_Sensor;
+
     // Pulse counter payload for flow meter or rain gauge
     typedef struct{
         uint16_t battery;
@@ -32,12 +41,21 @@
         uint16_t pos_fenceVoltage;
         uint16_t neg_fenceVoltage;
     } voltage;
+    // Weather payload
+    typedef struct{
+        uint16_t battery;
+        uint16_t temperature; // in 0.1 degrees Celsius
+        uint16_t humidity;    // in 0.1 percent
+        uint16_t pressure;    // in 0.1 hPa
+        uint16_t altitude;   // in 0.1 m/s
+    } weather_data;
+
     //  Payload for bore controller
     typedef struct{
         uint16_t battery;
         uint16_t currentValue;
-        uint16_t accumulatedPulses;
-        uint32_t accumulatedDataToken;
+        //uint16_t accumulatedPulses; removed as not used
+        //uint32_t accumulatedDataToken;    removed as not used
         uint8_t boreState;
     } boreStatus;
     // Payload for bore controller relays

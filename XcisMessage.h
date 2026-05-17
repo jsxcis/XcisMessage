@@ -16,8 +16,9 @@
 #define FENCE               0x05
 #define FLOW_METER          0x06
 #define GATEWAY             0x07
-#define TEST_MODE           0x07
+#define WIND_SENSOR         0x07
 #define NEW_DEVICE          0x08
+
 
 
 // COMMAND TYPES
@@ -53,8 +54,12 @@ class XcisMessage
     void createDistancePayload( uint8_t command, uint16_t battery, uint16_t value);
     void createVoltagePayload( uint8_t command, uint16_t battery, uint16_t value);
     void createVoltagePayload( uint8_t command, uint16_t battery, uint16_t pos_fenceVoltage, uint16_t neg_fenceVoltage);
-    void createBorePayload( uint8_t command, uint16_t battery, uint16_t currentValue, uint16_t accumulatedPulses, uint32_t accumulatedDataToken, uint8_t boreState);
+    //void createBorePayload( uint8_t command, uint16_t battery, uint16_t currentValue, uint16_t accumulatedPulses, uint32_t accumulatedDataToken, uint8_t boreState);
+      void createBorePayload( uint8_t command, uint16_t battery, uint16_t currentValue, uint8_t boreState);
+
+    void createWeatherPayload( uint8_t command, uint16_t battery, uint16_t temperature, uint16_t humidity, uint16_t pressure, uint16_t altitude);
     void createStatusPayload(uint8_t command, uint32_t uid, uint8_t deviceType);
+    void createWindSensorPayload(uint8_t command, uint16_t battery, uint16_t windSpeed, uint16_t windCalDirection, uint16_t windCompassDirection);
 
     void processPulseCounterPayload(pulse_counter &pcm);
     void processDistancePayload(distance &dist);
@@ -63,6 +68,7 @@ class XcisMessage
     void processStatusPayload(sensor_status &status);
     void processControlPayload(sensor_control_data &control);
     void processUpdatePayload(sensor_update_loraID_request &update);
+    void processWeatherPayload(weather_data &weather);
 
 
     void createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command, uint8_t *paydata);
