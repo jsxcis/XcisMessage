@@ -309,6 +309,7 @@ void XcisMessage::processBorePayload(boreStatus &status)
  void XcisMessage::processUpdatePayload(sensor_update_loraID_request &update)
  {
       memmove(&update,this->payload,sizeof(sensor_update_loraID_request));
+      update.gatewayID = update.gatewayID;
       update.newLoraID = __builtin_bswap16(update.newLoraID);
       update.deviceUID =  __builtin_bswap16(update.deviceUID);
        
@@ -403,6 +404,54 @@ void XcisMessage::createUpdatePayload(uint8_t command, uint16_t newLoraID,uint16
   }
 
 }
+void XcisMessage::createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command)
+{
+  //Serial.println("XcisMessage::createMessage");
+  this->message.setLocationID(locationID);
+  this->message.setDeviceType(deviceType);
+  this->message.setCommand(command);
+  // Copy payload into message payload
+  //memcpy(this->payload, paydata, sizeof(payload));
+  //this->message.setPayload(this->payload,sizeof(this->payload));
+  // Can do direct copy provided size is set - ignore internal payload
+  this->message.setPayload(this->payload,sizeof(this->payload));
+  this->message.setCrc(0x4567);
+  
+  //uint16_t crc = 0x1234;
+  //crc = this->message.ip_checksum(data,sizeof(data));
+  //this->message.setCrc(crc);
+  // Convert the message structure into a buffer
+  this->message.getBuffer(this->buffer);
+  // Copy the buffer into the incoming user buffer
+  memcpy(data, this->buffer, sizeof(buffer));
+}
+void XcisMessage::createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command, int8_t snr,  int16_t rssi, uint8_t hops)
+{
+  //Serial.println("XcisMessage::createMessage");
+  this->message.setLocationID(locationID);
+  this->message.setDeviceType(deviceType);
+  this->message.setCommand(command);
+  // Copy payload into message payload
+  //memcpy(this->payload, paydata, sizeof(payload));
+  //this->message.setPayload(this->payload,sizeof(this->payload));
+  // Can do direct copy provided size is set - use internal payload set by createPayload by device
+  this->message.setPayload(this->payload,sizeof(this->payload));
+  this->message.setSnr(snr);
+  this->message.setRssi(rssi);
+  Serial.print("Hops:");
+  Serial.println((int)hops);
+  this->message.setHops(hops);
+  this->message.setHops(hops);
+  //this->message.setCrc(0x4567);
+  uint16_t crc = 0x1234;
+  crc = this->message.ip_checksum(this->payload,sizeof(this->payload));
+  this->message.setCrc(crc);
+  // Convert the message structure into a buffer
+  this->message.getBuffer(this->buffer);
+  // Copy the buffer into the incoming user buffer
+  memcpy(data, this->buffer, sizeof(buffer));
+  this->message.displayMessage();
+}
 void XcisMessage::createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command, uint8_t *paydata)
 {
   //Serial.println("XcisMessage::createMessage");
@@ -424,26 +473,31 @@ void XcisMessage::createMessage(uint8_t *data, uint8_t locationID, uint8_t devic
   // Copy the buffer into the incoming user buffer
   memcpy(data, this->buffer, sizeof(buffer));
 }
-void XcisMessage::createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command)
+void XcisMessage::createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command, uint8_t *paydata, int8_t snr, int16_t rssi, uint8_t hops)
 {
-  //Serial.println("XcisMessage::createMessage");
+  Serial.println("XcisMessage::createMessage");
   this->message.setLocationID(locationID);
   this->message.setDeviceType(deviceType);
   this->message.setCommand(command);
   // Copy payload into message payload
   //memcpy(this->payload, paydata, sizeof(payload));
   //this->message.setPayload(this->payload,sizeof(this->payload));
-  // Can do direct copy provided size is set - use internal payload set by createPayload by device
-  this->message.setPayload(this->payload,sizeof(this->payload));
-  //this->message.setCrc(0x4567);
-  uint16_t crc = 0x1234;
-  crc = this->message.ip_checksum(this->payload,sizeof(this->payload));
-  this->message.setCrc(crc);
+  // Can do direct copy provided size is set - ignore internal payload
+  this->message.setPayload(paydata,sizeof(paydata));
+  this->message.setSnr(snr);
+  this->message.setRssi(rssi);
+  Serial.print("Hops:");
+  Serial.println((int)hops);
+  this->message.setHops(hops);
+  this->message.setCrc(0x4567);
+  
+  //uint16_t crc = 0x1234;
+  //crc = this->message.ip_checksum(data,sizeof(data));
+  //this->message.setCrc(crc);
   // Convert the message structure into a buffer
   this->message.getBuffer(this->buffer);
   // Copy the buffer into the incoming user buffer
   memcpy(data, this->buffer, sizeof(buffer));
-  this->message.displayMessage();
 }
 
 bool XcisMessage::processMessage(uint8_t *data)

@@ -25,7 +25,7 @@ void Message::setPayload(uint8_t *data,  size_t size)
 }
 void Message::getPayload(uint8_t *data)
 {
-    memcpy(data, mess.payload, 28);
+    memcpy(data, mess.payload, 23);//sizeof(mess.payload)) was 28?
 }
 void Message::getBuffer(uint8_t *buffer)
 {
@@ -41,6 +41,15 @@ void Message::getBuffer(uint8_t *buffer)
 
     memmove(&buffer[used], &mess.payload, sizeof(mess.payload));
     used += sizeof(mess.payload);
+    
+    memmove(&buffer[used], &mess.hops, sizeof(mess.hops));
+    used += sizeof(mess.hops);
+
+    memmove(&buffer[used], &mess.snr, sizeof(mess.snr));
+    used += sizeof(mess.snr);
+
+    memmove(&buffer[used], &mess.rssi, sizeof(mess.rssi));
+    used += sizeof(mess.rssi);
 
     memmove(&buffer[used], &mess.crc, sizeof(mess.crc));
     used += sizeof(mess.crc);

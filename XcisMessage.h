@@ -38,6 +38,7 @@
 #define GET_GPS_DATA            0x14
 #define STATUS_REQUEST          0x15
 #define STATUS_RESPONSE         0x16
+#define NEW_DEVICE_REQUEST      0x17
 
 class XcisMessage
 {
@@ -71,8 +72,12 @@ class XcisMessage
     void processWeatherPayload(weather_data &weather);
 
 
+    void createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command, uint8_t *paydata, int8_t snr,  int16_t rssi, uint8_t hops);
     void createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command, uint8_t *paydata);
+    
+    void createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command, int8_t snr,  int16_t rssi, uint8_t hops);
     void createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command);
+
 
     bool processMessage(uint8_t *data);
     void dumpHex(void *p, size_t size);

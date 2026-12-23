@@ -85,11 +85,15 @@ struct Message
     void dumpHex(void *p, size_t size);
     
     // Base Message contents
-    struct{
+    struct __attribute__((packed))
+    {
         uint8_t locationID;
         uint8_t deviceType;
         uint8_t command;
-        uint8_t payload[26];
+        uint8_t payload[23];
+        uint8_t hops;         // Number of hops the message has taken
+        int8_t   snr;          // SNR in 0.25 dB steps (raw LoRa value)
+        int16_t  rssi;         // RSSI in dBm
         uint16_t crc;
     } mess;
 
@@ -110,6 +114,20 @@ struct Message
           this -> mess.command = nNewValue;}
 
       inline uint8_t getCommand(){return this->mess.command;}
+
+      inline void setSnr(int8_t nNewValue) {
+          this -> mess.snr = nNewValue;}
+    
+        inline int8_t getSnr(){return this->mess.snr;}
+
+      inline void setRssi(int16_t nNewValue) {
+          this -> mess.rssi = nNewValue;}
+
+      inline int16_t getRssi(){return this->mess.rssi;}
+
+      inline void setHops(uint8_t nNewValue) {
+          this -> mess.hops = nNewValue;}
+        inline uint8_t getHops(){return this->mess.hops;}
 
       inline void setCrc(uint16_t nNewValue) {
           this -> mess.crc = nNewValue;}
