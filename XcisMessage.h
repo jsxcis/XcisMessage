@@ -39,6 +39,7 @@
 #define STATUS_REQUEST          0x15
 #define STATUS_RESPONSE         0x16
 #define NEW_DEVICE_REQUEST      0x17
+#define SET_SENSOR_INTERVAL     0x18 // payload as CONTROL_ON, value = minutes between readings, 0 = always on
 
 class XcisMessage
 {
