@@ -4,6 +4,8 @@
 #include <string.h>
 
 
+Print *XcisMessage::output = &Serial;
+
 XcisMessage::XcisMessage()
 {
   // Constructor
@@ -24,7 +26,7 @@ void XcisMessage::resetPayload()
 }
 void XcisMessage::sayHello()
 {
-  Serial.println("Hello from XcisMessage");
+  output->println("Hello from XcisMessage");
   this->message.sayHello();
   this->message.displayMessage();
   /*
@@ -60,7 +62,7 @@ void XcisMessage::createStatusPayload(uint8_t command,uint32_t uid, uint8_t devi
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 }
 void XcisMessage::createWindSensorPayload(uint8_t command, uint16_t battery, uint16_t windSpeed, uint16_t windCalDirection, uint16_t windCompassDirection)
@@ -89,7 +91,7 @@ void XcisMessage::createWindSensorPayload(uint8_t command, uint16_t battery, uin
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 }
 void XcisMessage::createPulseCounterPayload(uint8_t command,uint16_t battery, uint16_t value, uint32_t accumulatedDataToken )
@@ -115,7 +117,7 @@ void XcisMessage::createPulseCounterPayload(uint8_t command,uint16_t battery, ui
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 }
 void XcisMessage::createDistancePayload(uint8_t command,uint16_t battery, uint16_t value)
@@ -138,7 +140,7 @@ void XcisMessage::createDistancePayload(uint8_t command,uint16_t battery, uint16
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 }
 /*void XcisMessage::createVoltagePayload(uint8_t command,uint16_t battery, uint16_t value)
@@ -161,7 +163,7 @@ void XcisMessage::createDistancePayload(uint8_t command,uint16_t battery, uint16
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 }
 */
@@ -190,7 +192,7 @@ void XcisMessage::createVoltagePayload(uint8_t command,uint16_t battery, uint16_
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 }
 void XcisMessage::createBorePayload( uint8_t command, uint16_t battery, uint16_t currentValue, uint8_t boreState)
@@ -222,7 +224,7 @@ void XcisMessage::createBorePayload( uint8_t command, uint16_t battery, uint16_t
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 
 }
@@ -256,7 +258,7 @@ void XcisMessage::createWeatherPayload( uint8_t command, uint16_t battery, uint1
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 }
 void XcisMessage::processPulseCounterPayload(pulse_counter &pcm)
@@ -347,7 +349,7 @@ void XcisMessage::createCommandPayload(uint8_t command,uint8_t nodeId)
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 }
 void XcisMessage::createCommandPayload(uint8_t command, uint16_t value,  uint8_t nodeId)
@@ -370,7 +372,7 @@ void XcisMessage::createCommandPayload(uint8_t command, uint16_t value,  uint8_t
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 }
 void XcisMessage::createUpdatePayload(uint8_t command, uint16_t newLoraID,uint16_t deviceUID, uint8_t nodeId)
@@ -400,7 +402,7 @@ void XcisMessage::createUpdatePayload(uint8_t command, uint16_t newLoraID,uint16
   }
   else
   {
-    Serial.println("Command not found - sending ZEROs");
+    output->println("Command not found - sending ZEROs");
   }
 
 }
@@ -438,8 +440,8 @@ void XcisMessage::createMessage(uint8_t *data, uint8_t locationID, uint8_t devic
   this->message.setPayload(this->payload,sizeof(this->payload));
   this->message.setSnr(snr);
   this->message.setRssi(rssi);
-  Serial.print("Hops:");
-  Serial.println((int)hops);
+  output->print("Hops:");
+  output->println((int)hops);
   this->message.setHops(hops);
   this->message.setHops(hops);
   //this->message.setCrc(0x4567);
@@ -475,7 +477,7 @@ void XcisMessage::createMessage(uint8_t *data, uint8_t locationID, uint8_t devic
 }
 void XcisMessage::createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command, uint8_t *paydata, int8_t snr, int16_t rssi, uint8_t hops)
 {
-  Serial.println("XcisMessage::createMessage");
+  output->println("XcisMessage::createMessage");
   this->message.setLocationID(locationID);
   this->message.setDeviceType(deviceType);
   this->message.setCommand(command);
@@ -486,8 +488,8 @@ void XcisMessage::createMessage(uint8_t *data, uint8_t locationID, uint8_t devic
   this->message.setPayload(paydata,sizeof(paydata));
   this->message.setSnr(snr);
   this->message.setRssi(rssi);
-  Serial.print("Hops:");
-  Serial.println((int)hops);
+  output->print("Hops:");
+  output->println((int)hops);
   this->message.setHops(hops);
   this->message.setCrc(0x4567);
   
@@ -523,7 +525,7 @@ bool XcisMessage::processMessage(uint8_t *data)
   }
   else
   {
-    Serial.println("checksum ERR");
+    output->println("checksum ERR");
     return false;
   }
 }
@@ -533,9 +535,9 @@ void XcisMessage::dumpHex(void *p, size_t size )
   unsigned char *bytes = (unsigned char *)p;
   for ( size_t i = 0 ; i < size ; i++ ) {
     unsigned int b = bytes[i];
-    Serial.print(b,HEX);
+    output->print(b,HEX);
   }
-  Serial.println();
+  output->println();
 }
 String XcisMessage::convertDeviceTypeToString(uint8_t deviceType)
 {

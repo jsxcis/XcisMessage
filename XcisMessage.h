@@ -83,6 +83,9 @@ class XcisMessage
     bool processMessage(uint8_t *data);
     void dumpHex(void *p, size_t size);
 
+    // Where messages are printed, Serial unless this is called
+    static void setOutput(Print &out){output = &out;}
+
     inline uint8_t getLocationID(){return message.getLocationID();}
     inline uint8_t getDeviceType(){return message.getDeviceType();}
     inline uint8_t getCommand(){return message.getCommand();}
@@ -102,6 +105,7 @@ class XcisMessage
           return this->origin;}
 
     private:
+    static Print *output;
     uint8_t origin;
    
 };
