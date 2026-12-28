@@ -1,5 +1,7 @@
 #include "Arduino.h"
 #include "Message.h"
+Print *Message::output = &Serial;
+
 Message::Message()
 {
     //Serial.println("Message::Constructor");
@@ -16,7 +18,7 @@ Message::Message()
 }
 void Message::sayHello()
 {
-  Serial.println("Hello from Message");
+  output->println("Hello from Message");
   return;
 }
 void Message::setPayload(uint8_t *data,  size_t size)
@@ -66,24 +68,24 @@ void Message::processBuffer(uint8_t *buffer)
 }
 void Message::displayMessage()
 {
-    Serial.print("Message:");
-    Serial.print(mess.locationID,HEX);
-    Serial.print(mess.deviceType,HEX);
-    Serial.print(mess.command,HEX);
+    output->print("Message:");
+    output->print(mess.locationID,HEX);
+    output->print(mess.deviceType,HEX);
+    output->print(mess.command,HEX);
     for (int i = 0; i < sizeof(mess.payload); i++ )
     {
-        Serial.print(mess.payload[i],HEX);
+        output->print(mess.payload[i],HEX);
     }
-    Serial.println(mess.crc,HEX);
+    output->println(mess.crc,HEX);
 }
 void Message::dumpHex(void *p, size_t size )
 {
   unsigned char *bytes = (unsigned char *)p;
   for ( size_t i = 0 ; i < size ; i++ ) {
     unsigned int b = bytes[i];
-    Serial.print(b,HEX);
+    output->print(b,HEX);
   }
-  Serial.println();
+  output->println();
 }
 uint16_t Message::ip_checksum(void* vdata,size_t length)
 {

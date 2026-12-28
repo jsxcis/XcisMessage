@@ -83,6 +83,7 @@ struct Message
     void sayHello();
     void displayMessage();
     void dumpHex(void *p, size_t size);
+    static Print *output; // where messages are printed, set by XcisMessage::setOutput()
     
     // Base Message contents
     struct __attribute__((packed))
