@@ -261,6 +261,21 @@ void XcisMessage::createWeatherPayload( uint8_t command, uint16_t battery, uint1
     output->println("Command not found - sending ZEROs");
   }
 }
+void XcisMessage::addSolarVoltage(uint16_t hundredths)
+{
+  payload[SOLAR_OFFSET] = SOLAR_MARKER;
+  payload[SOLAR_OFFSET + 1] = hundredths >> 8;
+  payload[SOLAR_OFFSET + 2] = hundredths & 0xFF;
+}
+bool XcisMessage::getSolarVoltage(uint16_t &hundredths)
+{
+  if (payload[SOLAR_OFFSET] != SOLAR_MARKER)
+  {
+    return false;
+  }
+  hundredths = ((uint16_t)payload[SOLAR_OFFSET + 1] << 8) | payload[SOLAR_OFFSET + 2];
+  return true;
+}
 void XcisMessage::processPulseCounterPayload(pulse_counter &pcm)
  {
        memmove(&pcm,this->payload,sizeof(pulse_counter));

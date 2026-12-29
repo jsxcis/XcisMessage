@@ -41,6 +41,12 @@
 #define NEW_DEVICE_REQUEST      0x17
 #define SET_SENSOR_INTERVAL     0x18 // payload as CONTROL_ON, value = minutes between readings, 0 = always on
 
+// Solar voltage, in the last 3 of the 23 payload bytes sent. The same place for every
+// device type: marker, then hundredths of a volt, high byte first. Nodes that do not
+// send it leave these bytes 0.
+#define SOLAR_OFFSET            20
+#define SOLAR_MARKER            0xA5
+
 class XcisMessage
 {
     public:
@@ -62,6 +68,11 @@ class XcisMessage
     void createWeatherPayload( uint8_t command, uint16_t battery, uint16_t temperature, uint16_t humidity, uint16_t pressure, uint16_t altitude);
     void createStatusPayload(uint8_t command, uint32_t uid, uint8_t deviceType);
     void createWindSensorPayload(uint8_t command, uint16_t battery, uint16_t windSpeed, uint16_t windCalDirection, uint16_t windCompassDirection);
+
+    // Call after creating a SENSOR_DATA_RESPONSE payload and before createMessage()
+    void addSolarVoltage(uint16_t hundredths);
+    // Call after processMessage(). False if the node did not send a solar voltage
+    bool getSolarVoltage(uint16_t &hundredths);
 
     void processPulseCounterPayload(pulse_counter &pcm);
     void processDistancePayload(distance &dist);
@@ -91,7 +102,7 @@ class XcisMessage
     inline uint8_t getCommand(){return message.getCommand();}
     inline uint16_t getCRC(){return message.getCRC();}
 
-    inline void getPayload(uint8_t *data){ memcpy(data, this->payload, 28);}
+    inline void getPayload(uint8_t *data){ memcpy(data, this->payload, sizeof(this->payload));} // data must hold 26 bytes
 
     String convertDeviceTypeToString(uint8_t deviceType);
 
