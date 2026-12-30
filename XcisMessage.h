@@ -47,6 +47,10 @@
 #define SOLAR_OFFSET            20
 #define SOLAR_MARKER            0xA5
 
+// Sent as the humidity when a weather node has no reading from its sensor. The other
+// weather values are then 0. Check with hasWeatherReading().
+#define WEATHER_NO_READING      0xFFFF
+
 class XcisMessage
 {
     public:
@@ -82,6 +86,8 @@ class XcisMessage
     void processControlPayload(sensor_control_data &control);
     void processUpdatePayload(sensor_update_loraID_request &update);
     void processWeatherPayload(weather_data &weather);
+    // Call after processWeatherPayload(). False if the node had no reading from its sensor
+    static bool hasWeatherReading(const weather_data &weather){return weather.humidity != WEATHER_NO_READING;}
 
 
     void createMessage(uint8_t *data, uint8_t locationID, uint8_t deviceType, uint8_t command, uint8_t *paydata, int8_t snr,  int16_t rssi, uint8_t hops);

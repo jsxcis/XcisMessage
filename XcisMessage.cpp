@@ -310,8 +310,8 @@ void XcisMessage::processBorePayload(boreStatus &status)
        weather.battery =  __builtin_bswap16(weather.battery);
        weather.temperature = __builtin_bswap16(weather.temperature);
        weather.humidity = __builtin_bswap16(weather.humidity);
-       weather.pressure = __builtin_bswap32(weather.pressure);
-       weather.altitude = __builtin_bswap32(weather.altitude);
+       weather.pressure = __builtin_bswap16(weather.pressure);
+       weather.altitude = __builtin_bswap16(weather.altitude);
  }
  void XcisMessage::processStatusPayload(sensor_status &status)
  {

@@ -44,10 +44,10 @@
     // Weather payload
     typedef struct{
         uint16_t battery;
-        uint16_t temperature; // in 0.1 degrees Celsius
-        uint16_t humidity;    // in 0.1 percent
-        uint16_t pressure;    // in 0.1 hPa
-        uint16_t altitude;   // in 0.1 m/s
+        int16_t temperature;  // in 0.01 degrees Celsius, negative below freezing
+        uint16_t humidity;    // in 0.01 percent, WEATHER_NO_READING if the sensor gave no reading
+        uint16_t pressure;    // in hPa
+        uint16_t altitude;    // in metres, estimated from the pressure
     } weather_data;
 
     //  Payload for bore controller
