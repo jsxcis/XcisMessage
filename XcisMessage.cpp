@@ -313,6 +313,14 @@ void XcisMessage::processBorePayload(boreStatus &status)
        weather.pressure = __builtin_bswap16(weather.pressure);
        weather.altitude = __builtin_bswap16(weather.altitude);
  }
+ void XcisMessage::processWindPayload(wind_Sensor &wind)
+ {
+       memmove(&wind,this->payload,sizeof(wind_Sensor));
+       wind.battery =  __builtin_bswap16(wind.battery);
+       wind.windSpeed = __builtin_bswap16(wind.windSpeed);
+       wind.windCalDirection = __builtin_bswap16(wind.windCalDirection);
+       wind.windCompassDirection = __builtin_bswap16(wind.windCompassDirection);
+ }
  void XcisMessage::processStatusPayload(sensor_status &status)
  {
        memmove(&status,this->payload,sizeof(sensor_status));

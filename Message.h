@@ -16,9 +16,9 @@
     // WindSensor payload
     typedef struct{
         uint16_t battery;
-        uint16_t windSpeed; // in 0.1 m/s
+        uint16_t windSpeed; // in 0.01 km/h
         uint16_t windCalDirection; // in degrees
-        uint16_t windCompassDirection; // A string representation of the direction
+        uint16_t windCompassDirection; // two letters, first in the high byte: NE = 0x4E45, N = 0x4E00
        
     } wind_Sensor;
 

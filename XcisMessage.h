@@ -86,6 +86,7 @@ class XcisMessage
     void processControlPayload(sensor_control_data &control);
     void processUpdatePayload(sensor_update_loraID_request &update);
     void processWeatherPayload(weather_data &weather);
+    void processWindPayload(wind_Sensor &wind);
     // Call after processWeatherPayload(). False if the node had no reading from its sensor
     static bool hasWeatherReading(const weather_data &weather){return weather.humidity != WEATHER_NO_READING;}
 
